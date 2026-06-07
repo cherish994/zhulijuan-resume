@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="zh-CN" style=""><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>朱丽娟 - 可编辑简历</title>
+  <style>
+    :root {
+      --ink: #1f1f1f;
+      --muted: #666;
+      --soft: #f3f3f3;
+      --line: #e6e6e6;
+      --accent: #111;
+      --page: #fff;
+      --button: #222;
+      --screen-item-gap: 30px;
+      --print-section-gap: 14px;
+      --print-item-gap: 18px;
+      --print-project-gap: 8px;
+      --print-line-height: 1.48;
+      --print-body-size: 13.4px;
+      --print-summary-size: 13.4px;
+      --print-page-padding-y: 8mm;
+      --print-page-padding-x: 12mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: #ededed;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      line-height: 1.58;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar button {
+      border: 1px solid #d5d5d5;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--button);
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .toolbar button.primary {
+      border-color: var(--button);
+      background: var(--button);
+      color: #fff;
+    }
+
+    .toolbar .status {
+      min-width: 120px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 22px auto;
+      padding: 18mm 16mm 20mm;
+      background: var(--page);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.10);
+    }
+
+    [contenteditable="true"] {
+      outline: none;
+    }
+
+    [contenteditable="true"]:focus {
+      box-shadow: 0 0 0 2px rgba(20, 113, 255, 0.18);
+      border-radius: 3px;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #eef3f5;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 26px;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .section-title {
+      margin: 24px 0 24px;
+      padding: 9px 16px;
+      background: var(--soft);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 20px;
+      margin: 0 0 var(--screen-item-gap);
+    }
+
+    .education-item {
+      grid-template-columns: 98px 1fr;
+      gap: 24px;
+    }
+
+    .company-item {
+      grid-template-columns: 90px 1fr;
+      gap: 20px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 5px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .logo-wrap.logo-adjustable {
+      user-select: none;
+    }
+
+    .company-logo-wrap {
+      width: 90px;
+      min-height: 72px;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding-top: 0;
+    }
+
+    .logo {
+      width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+    }
+
+    .education-logo {
+      width: 64px;
+      max-height: 64px;
+    }
+
+    .logo.wide {
+      width: 92px;
+      max-height: 52px;
+    }
+
+    .company-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .company-logo.wide {
+      width: 82px;
+      height: auto;
+      max-height: 40px;
+      object-fit: contain;
+    }
+
+    .continuation-logo-wrap img {
+      visibility: hidden;
+    }
+
+    .logo-adjustable img {
+      cursor: move;
+      transform: translate(var(--logo-x, 0px), var(--logo-y, 0px)) scale(var(--logo-scale, 1));
+      transform-origin: top left;
+      max-width: none;
+      will-change: transform;
+    }
+
+    .logo-adjustable.is-selected {
+      outline: 1px dashed #4c8dff;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .logo-edit-tip {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: -24px;
+      white-space: nowrap;
+      border-radius: 4px;
+      background: #222;
+      color: #fff;
+      padding: 3px 6px;
+      font-size: 11px;
+      line-height: 1.2;
+      z-index: 4;
+    }
+
+    .logo-adjustable.is-selected .logo-edit-tip {
+      display: block;
+    }
+
+    .logo-panel {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: -46px;
+      z-index: 5;
+      gap: 3px;
+      align-items: center;
+      padding: 4px;
+      border: 2px solid #d93025;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(217, 48, 37, 0.22);
+    }
+
+    .logo-adjustable.is-selected .logo-panel {
+      display: flex;
+    }
+
+    .logo-panel button {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #d93025;
+      border-radius: 4px;
+      background: #fff;
+      color: #d93025;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+    }
+
+    .logo-panel button[data-logo-action="larger"],
+    .logo-panel button[data-logo-action="smaller"] {
+      background: #fff4f2;
+    }
+
+    .item-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .org {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .period {
+      white-space: nowrap;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 400;
+      text-align: right;
+    }
+
+    .role {
+      margin-bottom: 16px;
+      color: #2a2a2a;
+      font-size: 17px;
+    }
+
+    .role.strong {
+      color: #111;
+      font-weight: 800;
+    }
+
+    .subrole {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: baseline;
+    }
+
+    .subrole .role-title {
+      color: #111;
+      font-weight: 800;
+    }
+
+    .subrole .role-period {
+      white-space: nowrap;
+      color: var(--ink);
+      font-weight: 400;
+      text-align: right;
+    }
+
+    .summary {
+      margin: 0 0 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #222;
+    }
+
+    .body-copy {
+      margin: 0 0 16px;
+      color: #555;
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .project {
+      margin: 12px 0 0;
+      color: #555;
+      font-size: 15px;
+    }
+
+    .project strong {
+      color: #111;
+      font-weight: 800;
+    }
+
+    .project-list {
+      margin: 10px 0 0;
+      padding-left: 22px;
+      color: #555;
+      font-size: 15px;
+    }
+
+    .project-list li {
+      margin: 8px 0;
+    }
+
+    .edu-line {
+      margin: 3px 0;
+      color: #333;
+      font-size: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .skills {
+      color: #555;
+      font-size: 15px;
+    }
+
+    .skills p {
+      margin: 8px 0;
+    }
+
+    .layout-panel {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding-left: 8px;
+      border-left: 1px solid #ddd;
+    }
+
+    .layout-panel.is-open {
+      display: flex;
+    }
+
+    .layout-panel span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .page {
+        width: 210mm;
+        min-height: auto;
+        margin: 0;
+        padding: var(--print-page-padding-y) var(--print-page-padding-x);
+        box-shadow: none;
+      }
+      .header {
+        grid-template-columns: 96px 1fr;
+        gap: 20px;
+        margin-bottom: 14px;
+      }
+      .avatar {
+        width: 96px;
+        height: 96px;
+      }
+      h1 {
+        margin-bottom: 8px;
+        font-size: 28px;
+      }
+      .meta {
+        gap: 4px 22px;
+        font-size: 15.5px;
+      }
+      .section-title {
+        margin: var(--print-section-gap) 0 var(--print-section-gap);
+        padding: 6px 12px;
+        font-size: 17px;
+      }
+      .item {
+        grid-template-columns: 66px 1fr;
+        gap: 14px;
+        margin-bottom: var(--print-item-gap);
+      }
+      .education-item {
+        grid-template-columns: 76px 1fr;
+        gap: 18px;
+      }
+      .company-item {
+        grid-template-columns: 66px 1fr;
+        gap: 14px;
+      }
+      .logo {
+        width: 58px;
+        max-height: 58px;
+      }
+      .logo-panel,
+      .logo-edit-tip {
+        display: none !important;
+      }
+      .logo-adjustable.is-selected {
+        outline: none;
+      }
+      .company-logo-wrap {
+        width: 66px;
+        min-height: 58px;
+        padding-top: 0;
+      }
+      .company-logo {
+        width: 58px;
+        height: 58px;
+      }
+      .company-logo.wide {
+        width: 62px;
+        height: auto;
+        max-height: 30px;
+      }
+      .education-logo {
+        width: 50px;
+        max-height: 50px;
+      }
+      .logo.wide {
+        width: 68px;
+        max-height: 40px;
+      }
+      .item-head {
+        margin-bottom: 3px;
+      }
+      .org {
+        font-size: 18px;
+      }
+      .period {
+        font-size: 15.5px;
+      }
+      .role {
+        margin-bottom: 10px;
+        font-size: 15.5px;
+      }
+      .summary,
+      .body-copy,
+      .project {
+        font-size: var(--print-body-size);
+        line-height: var(--print-line-height);
+      }
+      .summary {
+        font-size: var(--print-summary-size);
+      }
+      .summary {
+        margin-bottom: 10px;
+      }
+      .project {
+        margin-top: var(--print-project-gap);
+      }
+      .edu-line {
+        margin: 1px 0;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .section-title {
+        break-after: avoid;
+      }
+      .item,
+      .company-item,
+      .education-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .item-head,
+      .role,
+      .summary,
+      .body-copy,
+      .project {
+        break-inside: avoid;
+      }
+      .company-page-start {
+        break-before: page;
+        page-break-before: always;
+        padding-top: 8mm;
+      }
+      .print-extra-compact {
+        --print-section-gap: 10px;
+        --print-item-gap: 14px;
+        --print-project-gap: 6px;
+        --print-line-height: 1.42;
+        --print-body-size: 13px;
+        --print-summary-size: 13.1px;
+      }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    @page {
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="">
+  <div class="toolbar">
+    <button class="primary" id="saveBtn" type="button">保存修改</button>
+    <button id="exportBtn" type="button">导出当前 HTML</button>
+    <button id="printBtn" type="button">导出 PDF</button>
+    <button id="resetBtn" type="button">恢复初始版本</button>
+    <span class="status" id="status">可直接编辑正文</span>
+  </div>
+
+  <main class="page" id="resume" contenteditable="true" spellcheck="false">
+    <header class="header">
+      <img class="avatar" src="assets/resume-html/avatar.png" alt="头像">
+      <div>
+        <h1>朱丽娟</h1>
+        <div class="meta">
+          <span>工作经验：8年+</span>
+          <span>手机：18811708617</span>
+          <span>邮箱：cherish_zhulijuan@126.com</span>
+          <span>北京｜策略产品经理</span>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-title">教育背景</div>
+
+      <div class="item education-item">
+        <div class="logo-wrap logo-adjustable"><img class="logo education-logo" src="assets/resume-html/logo-hkpu.png?v=2" alt="香港理工大学" draggable="false"></div>
+        <div>
+          <div class="item-head">
+            <div class="org">香港理工大学</div>
+            <div class="period" style="font-weight: 400; text-align: right;">2016.09 - 2017.10</div>
+          </div>
+          <p class="edu-line">设计学院｜Multimedia Entertainment &amp; Technology 硕士</p>
+          <p class="edu-line muted">主修课程：互动媒体设计、设计心理学、互联网产品设计、可穿戴设备应用设计</p>
+        </div>
+      </div>
+
+      <div class="item education-item">
+        <div class="logo-wrap logo-adjustable"><img class="logo education-logo" src="assets/resume-html/logo-bjfu.png?v=2" alt="北京林业大学" draggable="false"></div>
+        <div>
+          <div class="item-head">
+            <div class="org">北京林业大学</div>
+            <div class="period" style="font-weight: 400; text-align: right;">2012.09 - 2016.06</div>
+          </div>
+          <p class="edu-line">信息学院｜信息管理与信息系统 本科</p>
+          <p class="edu-line muted">主修课程：数据结构、线性代数、计算机网络、离散数学、数理统计、空间信息系统、数据库基础、地理信息系统</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">工作经历</div>
+
+      <div class="item company-item">
+        <div class="logo-wrap company-logo-wrap logo-adjustable"><img class="logo company-logo" src="assets/resume-html/logo-meituan.png?v=2" alt="美团" draggable="false" style="--logo-x: 16px; --logo-y: -1px; --logo-scale: 0.840;"></div>
+        <div>
+          <div class="item-head">
+            <div class="org">美团</div>
+            <div class="period" style="font-weight: 400; text-align: right;">2021.12 - 至今</div>
+          </div>
+
+          <div class="role subrole strong">
+            <span class="role-title">拼好饭｜策略产品经理</span>
+            <span class="role-period">2023.3 - 至今</span>
+          </div>
+          <p class="summary">先后负责交易策略与流量策略，围绕提单量、降成本的业务目标，优化拼单策略，多单合并配送策略，主导流量聚单策略，联动供给侧降本让利，推动低价供给正向循环。在职期间连续 3 年绩效超出预期（S）。</p>
+
+          <p class="project"><strong>交易策略：在成本约束下提升拼单转化。</strong>&nbsp;针对拼单门槛带来的用户流失问题，拆解拼单发起、等待和配送成本等关键环节；通过扩大用户可参与拼单的商品范围，识别更可能拼成且成本可控的订单，并根据配送成本和用户流失风险动态调整等待时长，提升拼单成功率和订单转化；同时通过多单合并配送策略提升配送效率，降低单均配送成本。推动大盘单量 +53.94%，单均配送成本降低 0.048 元。</p>
+
+          <p class="project"><strong>流量策略：将平台曝光资源集中到高质量供给，通过规模提升实现商家降本让利。</strong> 围绕低价供给可持续问题，建立区域化商品筛选和流量集中机制，在供给丰富度约束下，将核心曝光资源分发给高转化潜力商品，提升单品订单规模，并以稳定订单量推动商家降本让利、减少平台补贴投入。聚单商品单量 +22.4%，单均 UE 优化 0.1 元。</p>
+
+          <p class="project"><strong>AI 自动化工作流搭建：围绕流量核心业务场景推动策略分析与供给理解提效。</strong> 策略分析侧，建设流量数分 Agent，通过共享知识库沉淀核心数据表、指标定义与数据口径，支持自然语言取数分析，应用于策略问题探查、实验数据分析和 bad case 分析等场景；供给理解侧，建设供给品类标签 Agent，融合商品分类规则、商品关键词与品类关系库和交易数据，支持商品自动打标、重点运营品类定义及品类策略自动配置，提升品类标签迭代效率和准确性。</p>
+        </div>
+      </div>
+
+      <div class="item company-item meituan-taxi-block">
+        <div class="logo-wrap company-logo-wrap continuation-logo-wrap logo-adjustable"><img class="logo company-logo" src="assets/resume-html/logo-meituan.png?v=2" alt="美团续" draggable="false"></div>
+        <div>
+          <div class="role subrole strong">
+            <span class="role-title">美团打车｜LBS 策略产品经理</span>
+            <span class="role-period">2021.12 - 2023.3</span>
+          </div>
+          <p class="summary">负责打车接驾体验提升，通过策略迭代、前端功能优化上车点推荐效果，提升用户打车过程中的选点碰面体验。</p>
+
+          <p class="project"><strong>上车点推荐准确性提升：</strong> 优化上车点推荐模型，引入路网阻断识别、个性化场景识别、名称优化和搜索场景策略，提升复杂道路、商圈、园区等场景下的推荐合理性；定位侧增加 WiFi 感知、异常定位过滤、定位跟随和异常提示拦截，降低因定位漂移导致的接驾问题。</p>
+
+          <p class="project"><strong>推荐点采纳率提升：</strong> 优化上车点名称推荐与展示策略，引入“一点多名”和基于用户位置感知的个性化推荐逻辑；前端补充推荐理由、历史搜索记录、起点距离和搜索页距离排序，降低用户选点成本，提升推荐点使用率。</p>
+
+          <p class="project"><strong>业绩结果：</strong> 高痛瑕疵订单占比 YoY -59.6%（目标 -34.43%），上车点定点率 YoY +5.73pp（目标 +4.79pp），均超额完成目标。</p>
+        </div>
+      </div>
+
+      <div class="item company-item">
+        <div class="logo-wrap company-logo-wrap logo-adjustable"><img class="logo wide company-logo" src="assets/resume-html/logo-bytedance.png?v=3" alt="字节跳动" draggable="false" style="--logo-x: -3px; --logo-y: 3px; --logo-scale: 1.080;"></div>
+        <div>
+          <div class="item-head">
+            <div class="org">字节跳动</div>
+            <div class="period" style="font-weight: 400; text-align: right;">2021.3 - 2021.12</div>
+          </div>
+          <div class="role">瓜瓜龙编程｜教学产品经理</div>
+          <p class="summary">负责少儿编程学科产品线，包括教学流程梳理、产品设计、用户研究和体验优化，提升低幼儿童学习体验与家长价值感知。</p>
+          <p class="project"><strong>编程AI课系统：</strong> 围绕“孩子学不会、家长看不懂”两类转化卡点，设计智能判题提示、多题型互动、儿童作品互动和课堂音频反馈链路，提升课程完课率与家长侧学习报告易读性。月销售额 3000 万+，试听转化率 16%（目标 14%），绩效 M+，获事业群产品创新大赛一等奖。</p>
+        </div>
+      </div>
+
+      <div class="item company-item">
+        <div class="logo-wrap company-logo-wrap logo-adjustable"><img class="logo wide company-logo" src="assets/resume-html/logo-tal.png?v=2" alt="好未来" draggable="false" style="--logo-x: -13px; --logo-y: 0px; --logo-scale: 1.240;"></div>
+        <div>
+          <div class="item-head">
+            <div class="org">好未来</div>
+            <div class="period" style="font-weight: 400; text-align: right;">2017.12 - 2021.3</div>
+          </div>
+          <div class="role">海外产品部｜高级产品经理</div>
+          <p class="summary">负责海外课程直播客户端与少儿编程产品的产品规划和设计，为用户续费率与退费率负责。</p>
+          <p class="project"><strong>CodeMonkey 少儿编程：</strong> 负责学生端、教师端、编程题库和编程工具整体迭代，围绕教师辅导效率低的问题设计智能判题提示系统；编程工具方向产品创新获得发明专利，续费率提升 20%+。</p>
+          <p class="project"><strong>Think Academy 海外产品：</strong> 在海外用户对大班直播课抵触的背景下，提出“伪小组课”概念，通过游戏互动题、集体开口互动等功能提升用户被关注感，用户续费率 80%+。在职期间多次绩效 A+，2 次破格晋升，曾在 1 年内连续晋升 2 次。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const resume = document.getElementById('resume');
+    const status = document.getElementById('status');
+    const key = 'resume-editable-zhulijuan-v2';
+    const legacyKeys = ['resume-editable-zhulijuan-v1'];
+    const initial = resume.innerHTML;
+    let timer = null;
+
+    function mark(text) {
+      status.textContent = text;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        status.textContent = '可直接编辑正文';
+      }, 1800);
+    }
+
+    function toNumber(value, fallback = 0) {
+      const parsed = Number.parseFloat(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function getLogoState(img) {
+      const style = img.style;
+      const x = toNumber(style.getPropertyValue('--logo-x'), 0);
+      const y = toNumber(style.getPropertyValue('--logo-y'), 0);
+      const scale = toNumber(style.getPropertyValue('--logo-scale'), 1);
+      return { x, y, scale };
+    }
+
+    function setLogoState(img, state) {
+      img.style.setProperty('--logo-x', `${Math.round(state.x)}px`);
+      img.style.setProperty('--logo-y', `${Math.round(state.y)}px`);
+      img.style.setProperty('--logo-scale', Math.max(0.35, Math.min(2.4, state.scale)).toFixed(3));
+    }
+
+    function clearLogoSelection() {
+      resume.querySelectorAll('.logo-adjustable.is-selected').forEach((node) => {
+        node.classList.remove('is-selected');
+      });
+    }
+
+    function selectLogoWrap(wrap) {
+      clearLogoSelection();
+      wrap.classList.add('is-selected');
+      mark('拖动 logo 调位置，拖右下角小点调大小');
+    }
+
+    function scheduleSilentSave() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => save({ silent: true }), 500);
+    }
+
+    function prepareLogoEditor() {
+      resume.querySelectorAll('.logo-wrap').forEach((wrap) => {
+        const img = wrap.querySelector('img');
+        if (!img) return;
+        wrap.classList.add('logo-adjustable');
+        img.setAttribute('draggable', 'false');
+
+        if (!wrap.querySelector('.logo-edit-tip')) {
+          const tip = document.createElement('span');
+          tip.className = 'logo-edit-tip';
+          tip.contentEditable = 'false';
+          tip.textContent = '拖动 logo 调位置';
+          wrap.appendChild(tip);
+        }
+
+        if (!wrap.querySelector('.logo-panel')) {
+          const panel = document.createElement('span');
+          panel.className = 'logo-panel';
+          panel.contentEditable = 'false';
+          panel.innerHTML = `
+            <button type="button" data-logo-action="smaller" title="缩小">-</button>
+            <button type="button" data-logo-action="larger" title="放大">+</button>
+            <button type="button" data-logo-action="up" title="上移">↑</button>
+            <button type="button" data-logo-action="down" title="下移">↓</button>
+            <button type="button" data-logo-action="left" title="左移">←</button>
+            <button type="button" data-logo-action="right" title="右移">→</button>
+          `;
+          wrap.appendChild(panel);
+        }
+      });
+    }
+
+    function stripLogoEditorChrome(root = resume) {
+      root.querySelectorAll('.logo-panel, .logo-edit-tip').forEach((node) => node.remove());
+      root.querySelectorAll('.logo-adjustable').forEach((node) => node.classList.remove('is-selected'));
+    }
+
+    function enableLogoInteractions() {
+      let active = null;
+
+      resume.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('.logo-panel')) return;
+        const img = event.target.closest('.logo-wrap img');
+        const wrap = event.target.closest('.logo-wrap');
+
+        if (!wrap || !resume.contains(wrap)) return;
+        const targetImg = wrap.querySelector('img');
+        if (!targetImg) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        selectLogoWrap(wrap);
+        resume.focus();
+
+        const start = getLogoState(targetImg);
+        active = {
+          mode: 'move',
+          img: targetImg,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          start,
+        };
+
+        wrap.setPointerCapture?.(event.pointerId);
+      });
+
+      resume.addEventListener('pointermove', (event) => {
+        if (!active || event.pointerId !== active.pointerId) return;
+        event.preventDefault();
+        const dx = event.clientX - active.startX;
+        const dy = event.clientY - active.startY;
+
+        setLogoState(active.img, {
+          x: active.start.x + dx,
+          y: active.start.y + dy,
+          scale: active.start.scale,
+        });
+      });
+
+      const endDrag = (event) => {
+        if (!active || event.pointerId !== active.pointerId) return;
+        active = null;
+        scheduleSilentSave();
+      };
+
+      resume.addEventListener('pointerup', endDrag);
+      resume.addEventListener('pointercancel', endDrag);
+
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.logo-wrap') && !event.target.closest('.toolbar')) {
+          clearLogoSelection();
+        }
+      });
+
+      resume.addEventListener('wheel', (event) => {
+        if (!event.shiftKey) return;
+        const selected = resume.querySelector('.logo-wrap.is-selected img');
+        const hovered = event.target.closest('.logo-wrap')?.querySelector('img');
+        const img = selected || hovered;
+        if (!img) return;
+
+        event.preventDefault();
+        const wrap = img.closest('.logo-wrap');
+        if (wrap) selectLogoWrap(wrap);
+
+        const state = getLogoState(img);
+        const delta = event.deltaY < 0 ? 0.06 : -0.06;
+        setLogoState(img, { ...state, scale: state.scale + delta });
+        scheduleSilentSave();
+      }, { passive: false });
+
+      resume.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-logo-action]');
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const wrap = button.closest('.logo-wrap');
+        const img = wrap?.querySelector('img');
+        if (!wrap || !img) return;
+
+        selectLogoWrap(wrap);
+        const state = getLogoState(img);
+        const step = event.shiftKey ? 10 : 4;
+        const scaleStep = event.shiftKey ? 0.18 : 0.08;
+
+        switch (button.dataset.logoAction) {
+          case 'larger':
+            state.scale += scaleStep;
+            break;
+          case 'smaller':
+            state.scale -= scaleStep;
+            break;
+          case 'up':
+            state.y -= step;
+            break;
+          case 'down':
+            state.y += step;
+            break;
+          case 'left':
+            state.x -= step;
+            break;
+          case 'right':
+            state.x += step;
+            break;
+        }
+
+        setLogoState(img, state);
+        scheduleSilentSave();
+      });
+    }
+
+    function storageGet(name) {
+      try {
+        return window.localStorage.getItem(name);
+      } catch (error) {
+        console.warn('localStorage read failed:', error);
+        return null;
+      }
+    }
+
+    function storageSet(name, value) {
+      try {
+        window.localStorage.setItem(name, value);
+        return true;
+      } catch (error) {
+        console.warn('localStorage write failed:', error);
+        return false;
+      }
+    }
+
+    function storageRemove(name) {
+      try {
+        window.localStorage.removeItem(name);
+      } catch (error) {
+        console.warn('localStorage remove failed:', error);
+      }
+    }
+
+    function buildCurrentHtml(options = {}) {
+      const clone = document.documentElement.cloneNode(true);
+      const cloneResume = clone.querySelector('#resume');
+      const cloneStatus = clone.querySelector('#status');
+
+      if (cloneResume) cloneResume.innerHTML = resume.innerHTML;
+      if (cloneStatus) cloneStatus.textContent = '可直接编辑正文';
+      if (cloneResume) stripLogoEditorChrome(cloneResume);
+
+      if (options.absoluteAssetUrls) {
+        clone.querySelectorAll('img').forEach((img) => {
+          const raw = img.getAttribute('src');
+          if (!raw || raw.startsWith('data:')) return;
+          img.setAttribute('src', new URL(raw, window.location.href).href);
+        });
+      }
+
+      return '<!doctype html>\n' + clone.outerHTML;
+    }
+
+    async function saveToLocalServer() {
+      try {
+        const response = await fetch('http://127.0.0.1:8765/_save_resume', {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'text/html;charset=utf-8' },
+          body: buildCurrentHtml({ absoluteAssetUrls: false }),
+        });
+        return response.ok;
+      } catch (error) {
+        console.warn('local server save failed:', error);
+        return false;
+      }
+    }
+
+    async function save(options = {}) {
+      normalizeCurrentMarkup();
+      clearSmartPrint();
+      stripLogoEditorChrome();
+      if (!options.silent && await saveToLocalServer()) {
+        legacyKeys.forEach(storageRemove);
+        prepareLogoEditor();
+        mark('已保存到本地文件');
+        return true;
+      }
+
+      const ok = storageSet(key, resume.innerHTML);
+      if (ok) {
+        legacyKeys.forEach(storageRemove);
+        prepareLogoEditor();
+        if (!options.silent) mark('已保存到浏览器缓存');
+      } else if (!options.silent) {
+        prepareLogoEditor();
+        mark('缓存不可用，正在导出 HTML');
+        await exportCurrentHtml();
+      }
+      return ok;
+    }
+
+    async function exportCurrentHtml() {
+      normalizeCurrentMarkup();
+      const html = buildCurrentHtml({ absoluteAssetUrls: true });
+      const suggestedName = 'resume-editable-saved.html';
+
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(new Blob([html], { type: 'text/html;charset=utf-8' }));
+          await writable.close();
+          mark('已导出 HTML 文件');
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+          console.warn('file picker export failed:', error);
+        }
+      }
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = suggestedName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      mark('已下载当前 HTML');
+    }
+
+    function printPdf() {
+      normalizeCurrentMarkup();
+      clearLogoSelection();
+      prepareCompanyPrint();
+      window.print();
+    }
+
+    function getCompanyItemByAlt(altText) {
+      return resume.querySelector(`img[alt="${altText}"]`)?.closest('.company-item') || null;
+    }
+
+    function clearSmartPrint() {
+      document.body.classList.remove('print-extra-compact');
+      resume.querySelectorAll('.company-page-start').forEach((node) => {
+        node.classList.remove('company-page-start');
+      });
+      [
+        '--print-section-gap',
+        '--print-item-gap',
+        '--print-project-gap',
+        '--print-line-height',
+        '--print-body-size',
+        '--print-summary-size',
+        '--print-page-padding-y',
+        '--print-page-padding-x',
+      ].forEach((name) => document.documentElement.style.removeProperty(name));
+    }
+
+    function prepareCompanyPrint() {
+      clearSmartPrint();
+      const byteDance = getCompanyItemByAlt('字节跳动');
+      if (byteDance) byteDance.classList.add('company-page-start');
+    }
+
+    window.addEventListener('beforeprint', prepareCompanyPrint);
+    window.addEventListener('afterprint', clearSmartPrint);
+
+    function normalizeCurrentMarkup() {
+      resume.querySelectorAll('.section-title').forEach((node) => {
+        if (node.textContent.trim() === '技能') {
+          node.closest('section')?.remove();
+        }
+      });
+
+      resume.querySelectorAll('img[alt="香港理工大学"], img[alt="北京林业大学"]').forEach((img) => {
+        img.classList.add('education-logo');
+        img.closest('.item')?.classList.add('education-item');
+        if (img.alt === '香港理工大学') img.setAttribute('src', 'assets/resume-html/logo-hkpu.png?v=2');
+        if (img.alt === '北京林业大学') img.setAttribute('src', 'assets/resume-html/logo-bjfu.png?v=2');
+      });
+
+      resume.querySelectorAll('img[alt="美团"], img[alt="字节跳动"], img[alt="好未来"]').forEach((img) => {
+        if (img.alt === '美团') img.setAttribute('src', 'assets/resume-html/logo-meituan.png?v=2');
+        if (img.alt === '字节跳动') img.setAttribute('src', 'assets/resume-html/logo-bytedance.png?v=3');
+        if (img.alt === '好未来') img.setAttribute('src', 'assets/resume-html/logo-tal.png?v=2');
+        img.classList.add('company-logo');
+        if (img.alt === '字节跳动' || img.alt === '好未来') img.classList.add('wide');
+        img.closest('.logo-wrap')?.classList.add('company-logo-wrap');
+        img.closest('.item')?.classList.add('company-item');
+      });
+
+      prepareLogoEditor();
+
+      resume.querySelectorAll('.role').forEach((node) => {
+        if (node.classList.contains('subrole')) return;
+        const text = node.textContent.trim().replace(/\s+/g, ' ');
+        const subroles = [
+          { prefix: '美团外卖 · 拼好饭', date: '2023.3 至今' },
+          { prefix: '美团打车', date: '2021.12 至 2023.3' },
+        ];
+
+        for (const item of subroles) {
+          if (!text.startsWith(item.prefix) || !text.endsWith(item.date)) continue;
+          const pipeDate = `｜${item.date}`;
+          let title = text;
+          const pipeIndex = text.lastIndexOf(pipeDate);
+          if (pipeIndex >= 0) {
+            title = text.slice(0, pipeIndex);
+          } else {
+            title = text.slice(0, -item.date.length).replace(/[｜|\s]+$/, '');
+          }
+
+          node.className = 'role subrole';
+          node.innerHTML = '';
+          const titleNode = document.createElement('span');
+          titleNode.className = 'role-title';
+          titleNode.textContent = title;
+          const dateNode = document.createElement('span');
+          dateNode.className = 'role-period';
+          dateNode.textContent = item.date;
+          node.append(titleNode, dateNode);
+        }
+      });
+
+      resume.querySelectorAll('.role').forEach((node) => {
+        const text = node.textContent.trim();
+        if (text.startsWith('美团外卖 · 拼好饭') || text.startsWith('美团打车')) {
+          node.classList.add('strong');
+        }
+      });
+
+      resume.querySelectorAll('.period').forEach((node) => {
+        node.style.fontWeight = '400';
+        node.style.textAlign = 'right';
+      });
+
+      resume.querySelectorAll('p').forEach((node) => {
+        const text = node.textContent.trim();
+
+        if (node.textContent.trim().startsWith('围绕拼好饭低价业务目标')) {
+          node.className = 'summary';
+        }
+
+        if (node.textContent.trim().startsWith('围绕业务目标，负责打车接驾体验提升')) {
+          node.className = 'summary';
+        }
+      });
+    }
+
+    const saved = storageGet(key) || legacyKeys.map(storageGet).find(Boolean);
+    if (saved) {
+      resume.innerHTML = saved;
+      normalizeCurrentMarkup();
+      save({ silent: true });
+      mark('已载入本地保存');
+    } else {
+      normalizeCurrentMarkup();
+    }
+
+    enableLogoInteractions();
+
+    resume.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => save({ silent: true }), 600);
+      status.textContent = '编辑中，建议手动保存';
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', save);
+    document.getElementById('exportBtn').addEventListener('click', exportCurrentHtml);
+    document.getElementById('printBtn').addEventListener('click', printPdf);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('确定恢复到初始版本吗？当前页面修改会被清除。')) {
+        storageRemove(key);
+        legacyKeys.forEach(storageRemove);
+        resume.innerHTML = initial;
+        normalizeCurrentMarkup();
+        mark('已恢复初始版本');
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        save();
+      }
+    });
+  </script>
+
+
+<div id="codex-browser-sidebar-comments-root" style="position: fixed; inset: 0px; pointer-events: none; z-index: 2147483000;"></div>
+
+
+
+</body></html>
